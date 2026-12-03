@@ -1,1 +1,38 @@
 @import "tailwindcss";
+
+/* The only place a hex code is allowed to exist. Source: "Project Documentation" > 3. Design system. */
+@theme {
+  /* Wipe Tailwind's default palette so bg-blue-500, text-gray-400 etc. cannot be used by accident */
+  --color-*: initial;
+
+  --color-canvas: #0A0E29;
+  --color-surface: #121740;
+  --color-surface-2: #1B2152;
+  --color-line: #2B3266;
+  --color-line-strong: #626CB8;
+
+  --color-fg: #F3F4FF;
+  --color-fg-muted: #A8AFD8;
+  --color-fg-subtle: #8A92C2;
+
+  --color-brand: #6464E4;
+  --color-brand-hover: #5555D6;
+  --color-brand-press: #4747C0;
+  --color-brand-fg: #9C9DF5;
+  --color-on-brand: #FFFFFF;
+  --color-brand-soft: #1F2266;
+
+  --color-accent: #FBFC5B;
+  --color-accent-soft: #33350F;
+  --color-success: #3DD68C;
+  --color-success-soft: #0E2F2E;
+  --color-danger: #FF6B7A;
+  --color-danger-soft: #3A1830;
+
+  --color-plum: #3C1469;
+  --color-magenta: #A34BA0;
+}
+
+@layer base {
+  html { color-scheme: dark; background-color: var(--color-canvas); color: var(--color-fg); }
+}

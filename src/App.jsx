@@ -1,5 +1,7 @@
+import NavigationRoutes from "./pages/navigationRoutes";
+
 function App() {
-  return <></>;
+  return <NavigationRoutes />;
 }
 
 export default App;
