@@ -1,6 +1,9 @@
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export const TOKEN_KEY = "token";
+export function getCourses() {
+  return api("/api/courses");
+}
 
 // Reusable request helper for every backend call.
 // api("/api/auth/login", { method: "POST", body: { email, password } })
@@ -24,5 +27,6 @@ export async function api(path, { method = "GET", body, headers } = {}) {
       status: res.status,
     });
   }
+
   return data;
 }
