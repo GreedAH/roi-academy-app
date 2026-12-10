@@ -52,13 +52,13 @@ export default function CoursesPage() {
   };
 
   return (
-    <div>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold text-fg">Courses</h1>
+    <section aria-labelledby="courses-heading" className="min-h-full">
+      <div className="mb-6 flex items-center justify-between gap-4">
+        <h1 id="courses-heading" className="text-2xl font-semibold text-fg">Courses</h1>
         <Button onClick={openCreate}>New course</Button>
       </div>
 
-      <div className="mt-6">
+      <div>
         {status === 'loading' && <p className="text-fg-muted">Loading courses...</p>}
 
         {status === 'error' && <Alert>{error}</Alert>}
@@ -107,6 +107,6 @@ export default function CoursesPage() {
       {modal && (
         <CourseFormModal course={modal.course} onClose={closeModal} onSaved={handleSaved} />
       )}
-    </div>
+    </section>
   );
 }

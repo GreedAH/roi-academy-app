@@ -6,7 +6,7 @@ import LoginPage from "./LoginPage";
 import DashboardPage from "./DashboardPage";
 import LayoutPlaceholderPage from "./LayoutPlaceholderPage";
 import AppLayout from "../components/layout/AppLayout";
-
+import CoursesPage from "./CoursesPage";
 // Only admins ever log in, so any logged-in user is an admin.
 function PrivateRoute({ children }) {
   const { user } = useUser();
@@ -51,6 +51,8 @@ export default function NavigationRoutes() {
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="/courses" element={<CoursesPage />} />
     </Routes>
   );
+  
 }
