@@ -44,14 +44,14 @@ export default function NavigationRoutes() {
       {/* Private: every page here shares the sidebar + profile layout */}
       <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/courses" element={<LayoutPlaceholderPage title="Courses" />} />
+        <Route path="/courses" element={<CoursesPage />} />
         <Route path="/groups" element={<LayoutPlaceholderPage title="Groups" />} />
         <Route path="/applicants" element={<LayoutPlaceholderPage title="Applicants" />} />
         <Route path="/attendance" element={<LayoutPlaceholderPage title="Attendance" />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
-      <Route path="/courses" element={<CoursesPage />} />
+      
     </Routes>
   );
   
