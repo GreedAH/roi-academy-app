@@ -25,19 +25,23 @@ export default function CoursesPage() {
   const [reloadKey, setReloadKey] = useState(0);
   const [modal, setModal] = useState(null); // null | { course: object | null }
 
-  useEffect(() => {
+    useEffect(() => {
     let cancelled = false;
-    getAllCourses()
-      .then((data) => {
+
+    async function loadCourses() {
+      try {
+        const data = await getAllCourses();
         if (cancelled) return;
         setCourses(data ?? []);
         setStatus('ready');
-      })
-      .catch((err) => {
+      } catch (err) {
         if (cancelled) return;
         setError(err.message);
         setStatus('error');
-      });
+      }
+    }
+
+    loadCourses();
     return () => {
       cancelled = true;
     };

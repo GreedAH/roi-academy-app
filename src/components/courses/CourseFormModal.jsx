@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import Button from '../ui/button';
 import Input from '../ui/input';
+import Textarea from '../ui/textarea';
+import Select from '../ui/select';
 import Alert from '../ui/alert';
 import { createCourse, updateCourse } from '../../api/courses/courses';
 
-const STATUSES = ['draft', 'published', 'archived'];
+const FIELDS = ['title', 'description', 'durationMonths', 'status'];
+const STATUS_OPTIONS = ['draft', 'published', 'archived'].map((s) => ({ value: s, label: s }));
 
-// Same look as the Input component, for the textarea and select
-const fieldClass =
-  'w-full rounded-lg border border-line-strong bg-surface-2 px-3 text-sm text-fg outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-fg';
-const labelClass = 'text-sm font-medium text-fg-muted';
+// The API starts its message with the field name, e.g. "durationMonths must be a whole number from 1 to 12".
+// Returns an object with one message per field, or under "form" when no field matches.
+function toErrors(message) {
+  const field = FIELDS.find((name) => message.startsWith(name));
+  return { [field ?? 'form']: message };
+}
 
 // Mounted only while open. course === null means "create".
 export default function CourseFormModal({ course, onClose, onSaved }) {
@@ -19,18 +24,24 @@ export default function CourseFormModal({ course, onClose, onSaved }) {
   const [durationMonths, setDurationMonths] = useState(course?.durationMonths ?? '');
   const [status, setStatus] = useState(course?.status ?? 'draft');
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [errors, setErrors] = useState({}); // { title, description, durationMonths, status, form }
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) dialog.showModal();
   }, []);
 
+  // Updates a field and clears its own error
+  const handleChange = (name, setValue) => (e) => {
+    setValue(e.target.value);
+    setErrors((prev) => ({ ...prev, [name]: '' }));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (saving) return;
     setSaving(true);
-    setError('');
+    setErrors({});
 
     // Only the 4 fields the API accepts, with durationMonths as a number
     const payload = {
@@ -45,7 +56,7 @@ export default function CourseFormModal({ course, onClose, onSaved }) {
       else await createCourse(payload);
       onSaved();
     } catch (err) {
-      setError(err.message);
+      setErrors(toErrors(err.message));
       setSaving(false);
     }
   };
@@ -62,54 +73,55 @@ export default function CourseFormModal({ course, onClose, onSaved }) {
       </h2>
 
       <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-        <Alert>{error}</Alert>
+        <Alert>{errors.form}</Alert>
 
-        <Input
-          label="Title"
-          name="title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
-        />
+        <div className="space-y-1.5">
+          <Input
+            label="Title"
+            name="title"
+            value={title}
+            onChange={handleChange('title', setTitle)}
+            required
+          />
+          <Alert>{errors.title}</Alert>
+        </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="course-description" className={labelClass}>Description</label>
-          <textarea
-            id="course-description"
+        <div className="space-y-1.5">
+          <Textarea
+            label="Description"
             name="description"
             rows={4}
             value={description}
-            onChange={(e) => setDescription(e.target.value)}
+            onChange={handleChange('description', setDescription)}
             required
-            className={`${fieldClass} py-2`}
           />
+          <Alert>{errors.description}</Alert>
         </div>
 
-        <Input
-          label="Duration (months)"
-          name="durationMonths"
-          type="number"
-          min={1}
-          max={12}
-          step={1}
-          value={durationMonths}
-          onChange={(e) => setDurationMonths(e.target.value)}
-          required
-        />
+        <div className="space-y-1.5">
+          <Input
+            label="Duration (months)"
+            name="durationMonths"
+            type="number"
+            min={1}
+            max={12}
+            step={1}
+            value={durationMonths}
+            onChange={handleChange('durationMonths', setDurationMonths)}
+            required
+          />
+          <Alert>{errors.durationMonths}</Alert>
+        </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="course-status" className={labelClass}>Status</label>
-          <select
-            id="course-status"
+        <div className="space-y-1.5">
+          <Select
+            label="Status"
             name="status"
             value={status}
-            onChange={(e) => setStatus(e.target.value)}
-            className={`${fieldClass} h-11`}
-          >
-            {STATUSES.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
+            onChange={handleChange('status', setStatus)}
+            options={STATUS_OPTIONS}
+          />
+          <Alert>{errors.status}</Alert>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
