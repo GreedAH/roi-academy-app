@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Image } from 'lucide-react';
-import { getCourses } from '../../api/getCourses';
+import { getCourses } from '../../api/courses/courses';
 
 export default function CoursesCarousel() {
   const rowRef = useRef(null);
@@ -9,17 +9,20 @@ export default function CoursesCarousel() {
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(true);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    getCourses(controller.signal)
+   useEffect(() => {
+    let cancelled = false;
+    getCourses()
       .then((data) => {
-        setCourses(data);
+        if (cancelled) return;
+        setCourses(data ?? []);
         setStatus('ready');
       })
-      .catch((err) => {
-        if (err.name !== 'AbortError') setStatus('error');
+      .catch(() => {
+        if (!cancelled) setStatus('error');
       });
-    return () => controller.abort();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const update = useCallback(() => {
