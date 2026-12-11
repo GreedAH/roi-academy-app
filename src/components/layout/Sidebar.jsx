@@ -1,7 +1,6 @@
 import { NavLink } from "react-router-dom";
 import {
   BookOpen,
-  CalendarCheck2,
   ChevronsLeft,
   ChevronsRight,
   ClipboardList,
@@ -15,8 +14,8 @@ const NAV_ITEMS = [
   { label: "Courses", path: "/courses", icon: BookOpen },
   { label: "Groups", path: "/groups", icon: UsersRound },
   { label: "Applicants", path: "/applicants", icon: ClipboardList },
-  { label: "Attendance", path: "/attendance", icon: CalendarCheck2 },
 ];
+
 
 export default function Sidebar({ collapsed, onToggle }) {
   return (
@@ -71,7 +70,6 @@ export default function Sidebar({ collapsed, onToggle }) {
           <NavLink
             key={path}
             to={path}
-            end
             title={label}
             aria-label={collapsed ? label : undefined}
             className={({ isActive }) =>

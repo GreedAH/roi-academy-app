@@ -3,6 +3,9 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-
 import { useUser } from "../context/UserContext";
 import LandingPage from "./LandingPage";
 import LoginPage from "./LoginPage";
+import GroupsPage from "./groups/GroupsPage";
+import GroupFormPage from "./groups/GroupFormPage";
+import GroupDetailPage from "./groups/GroupDetailPage";
 import DashboardPage from "./DashboardPage";
 import LayoutPlaceholderPage from "./LayoutPlaceholderPage";
 import AppLayout from "../components/layout/AppLayout";
@@ -42,13 +45,15 @@ export default function NavigationRoutes() {
       <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
 
       {/* Private: every page here shares the sidebar + profile layout */}
-      <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
+     <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/courses" element={<LayoutPlaceholderPage title="Courses" />} />
-        <Route path="/groups" element={<LayoutPlaceholderPage title="Groups" />} />
+        <Route path="/groups" element={<GroupsPage />} />
+        <Route path="/groups/new" element={<GroupFormPage />} />
+        <Route path="/groups/:id/edit" element={<GroupFormPage />} />
+        <Route path="/groups/:id" element={<GroupDetailPage />} />
         <Route path="/applicants" element={<LayoutPlaceholderPage title="Applicants" />} />
-        <Route path="/attendance" element={<LayoutPlaceholderPage title="Attendance" />} />
-      </Route>
+</Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
