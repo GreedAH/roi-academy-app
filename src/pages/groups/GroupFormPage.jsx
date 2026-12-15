@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom';
 import Button from '../../components/ui/button';
 import Input from '../../components/ui/input';
 import Select from '../../components/ui/select';
+import Checkbox from '../../components/ui/checkbox';
 import Alert from '../../components/ui/alert';
 import {
   createGroup,
@@ -27,20 +28,28 @@ function GroupForm({ group, courses }) {
   const navigate = useNavigate();
   const isEdit = Boolean(group);
 
-  const [name, setName] = useState(group?.name ?? '');
-  const [course, setCourse] = useState(group?.course ?? '');
-  const [lecturer, setLecturer] = useState(group?.lecturer ?? '');
-  const [startDate, setStartDate] = useState(group ? toDateString(group.startDate) : '');
-  const [lectureDays, setLectureDays] = useState(group?.lectureDays ?? []);
-  const [capacity, setCapacity] = useState(group?.capacity ?? '');
+  const [form, setForm] = useState({
+    name: group?.name ?? '',
+    course: group?.course ?? '',
+    lecturer: group?.lecturer ?? '',
+    startDate: group ? toDateString(group.startDate) : '',
+    lectureDays: group?.lectureDays ?? [],
+    capacity: group?.capacity ?? '',
+  });
+  const { name, course, lecturer, startDate, lectureDays, capacity } = form;
   const [saving, setSaving] = useState(false);
   const [errors, setErrors] = useState({}); // one message per field, or "form"
 
   const clearError = (field) => setErrors((prev) => ({ ...prev, [field]: '' }));
 
+  // Changes one field and clears its error
+  const setField = (field, value) => {
+    setForm((prev) => ({ ...prev, [field]: value }));
+    clearError(field);
+  };
+
   const toggleDay = (day) => {
-    setLectureDays((prev) => (prev.includes(day) ? prev.filter((d) => d !== day) : [...prev, day]));
-    clearError('lectureDays');
+    setField('lectureDays', lectureDays.includes(day) ? lectureDays.filter((d) => d !== day) : [...lectureDays, day]);
     clearError('startDate');
   };
 
@@ -106,10 +115,7 @@ function GroupForm({ group, courses }) {
           label="Name"
           name="name"
           value={name}
-          onChange={(e) => {
-            setName(e.target.value);
-            clearError('name');
-          }}
+          onChange={(e) => setField('name', e.target.value)}
           required
         />
         <Alert>{errors.name}</Alert>
@@ -120,10 +126,7 @@ function GroupForm({ group, courses }) {
           label="Course"
           name="course"
           value={course}
-          onChange={(e) => {
-            setCourse(e.target.value);
-            clearError('course');
-          }}
+          onChange={(e) => setField('course', e.target.value)}
           options={courseOptions}
           disabled={isEdit}
           required
@@ -136,10 +139,7 @@ function GroupForm({ group, courses }) {
           label="Lecturer"
           name="lecturer"
           value={lecturer}
-          onChange={(e) => {
-            setLecturer(e.target.value);
-            clearError('lecturer');
-          }}
+          onChange={(e) => setField('lecturer', e.target.value)}
           required
         />
         <Alert>{errors.lecturer}</Alert>
@@ -149,15 +149,12 @@ function GroupForm({ group, courses }) {
         <legend className="text-sm font-medium text-fg-muted">Lecture days (choose 2)</legend>
         <div className="flex flex-wrap gap-4 pt-1">
           {DAYS.map((day) => (
-            <label key={day.value} className="flex items-center gap-2 text-sm text-fg">
-              <input
-                type="checkbox"
-                checked={lectureDays.includes(day.value)}
-                onChange={() => toggleDay(day.value)}
-                className="size-4 accent-brand"
-              />
-              {day.label}
-            </label>
+            <Checkbox
+              key={day.value}
+              label={day.label}
+              checked={lectureDays.includes(day.value)}
+              onChange={() => toggleDay(day.value)}
+            />
           ))}
         </div>
         <Alert>{errors.lectureDays}</Alert>
@@ -169,10 +166,7 @@ function GroupForm({ group, courses }) {
           name="startDate"
           type="date"
           value={startDate}
-          onChange={(e) => {
-            setStartDate(e.target.value);
-            clearError('startDate');
-          }}
+          onChange={(e) => setField('startDate', e.target.value)}
           required
         />
         <Alert>{errors.startDate}</Alert>
@@ -186,10 +180,7 @@ function GroupForm({ group, courses }) {
           min={isEdit ? Math.max(1, group.seatsUsed) : 1}
           step={1}
           value={capacity}
-          onChange={(e) => {
-            setCapacity(e.target.value);
-            clearError('capacity');
-          }}
+          onChange={(e) => setField('capacity', e.target.value)}
           required
         />
         <Alert>{errors.capacity}</Alert>

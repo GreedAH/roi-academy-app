@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import Alert from '../ui/alert';
+import Button from '../ui/button';
 import { getAttendance, markCell, markDay } from '../../api/attendance/attendance';
 import { formatShortDate, formatWeekday, todayString } from '../../utils/groupDates';
 
 // presence: true -> P, false -> A, null -> "-". The letter is always shown, so color is never the only signal.
+// variant: the Button look of an editable cell. style: the look of a read-only cell.
 const CELL = {
-  true: { letter: 'P', label: 'present', style: 'bg-success-soft text-success' },
-  false: { letter: 'A', label: 'absent', style: 'bg-danger-soft text-danger' },
-  null: { letter: '-', label: 'not marked', style: 'bg-surface text-fg-subtle' },
+  true: { letter: 'P', label: 'present', variant: 'success', style: 'bg-success-soft text-success' },
+  false: { letter: 'A', label: 'absent', variant: 'danger', style: 'bg-danger-soft text-danger' },
+  null: { letter: '-', label: 'not marked', variant: 'subtle', style: 'bg-surface text-fg-subtle' },
 };
 
 // blank -> P -> A -> blank
@@ -142,14 +144,10 @@ export default function AttendanceGrid({ groupId, locked, roster }) {
                   <span className="block text-xs text-fg-subtle">{formatWeekday(date)}</span>
                   <span className="block whitespace-nowrap">{formatShortDate(date)}</span>
                   {!locked && (
-                    <button
-                      type="button"
-                      onClick={() => handleAllPresent(date)}
-                      className="mt-1 rounded bg-surface-2 px-1.5 py-0.5 text-xs text-fg outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-fg"
-                    >
+                    <Button variant="secondary" size="sm" className="mt-1" onClick={() => handleAllPresent(date)}>
                       All present
                       <span className="sr-only"> on {formatShortDate(date)}</span>
-                    </button>
+                    </Button>
                   )}
                 </th>
               ))}
@@ -180,14 +178,15 @@ export default function AttendanceGrid({ groupId, locked, roster }) {
                             </span>
                           </span>
                         ) : (
-                          <button
-                            type="button"
+                          <Button
+                            variant={cell.variant}
+                            size="sm"
+                            className="w-full"
                             onClick={() => handleCell(row, day.date, day.presence)}
                             aria-label={`${nameOf(row)}, ${formatShortDate(day.date)}, ${cell.label}`}
-                            className={`w-full rounded px-2 py-1.5 font-medium outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-fg ${cell.style}`}
                           >
                             {cell.letter}
-                          </button>
+                          </Button>
                         )}
                       </td>
                     );

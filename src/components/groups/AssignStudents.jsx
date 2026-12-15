@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Button from '../ui/button';
 import Alert from '../ui/alert';
+import Checkbox from '../ui/checkbox';
 import { assignStudents } from '../../api/groups/groups';
 import { getEnrollments } from '../../api/enrollments/enrollments';
 import { formatDate } from '../../utils/groupDates';
@@ -98,13 +99,11 @@ export default function AssignStudents({ group, seatsUsed, refreshKey = 0, onAss
                   return (
                     <tr key={enrollment._id} className="border-b border-line last:border-b-0">
                       <td className="px-3 py-2">
-                        <input
-                          type="checkbox"
+                        <Checkbox
                           checked={checked}
                           disabled={!checked && full}
                           onChange={() => toggle(enrollment._id)}
                           aria-label={`Select ${name}`}
-                          className="size-4 accent-brand"
                         />
                       </td>
                       <td className="px-3 py-2 text-fg">{name}</td>

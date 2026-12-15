@@ -44,18 +44,9 @@ export default function ConfirmDialog({ title, message, confirmLabel = 'Confirm'
 
       <div className="mt-6 flex justify-end gap-2">
         <Button variant="secondary" onClick={onClose} disabled={busy}>Cancel</Button>
-        {danger ? (
-          <button
-            type="button"
-            onClick={handleConfirm}
-            disabled={busy}
-            className="h-11 rounded-lg bg-danger-soft px-4 text-sm font-medium text-danger outline-offset-2 focus-visible:outline-2 focus-visible:outline-brand-fg disabled:opacity-60"
-          >
-            {busy ? 'Working...' : confirmLabel}
-          </button>
-        ) : (
-          <Button onClick={handleConfirm} disabled={busy}>{busy ? 'Working...' : confirmLabel}</Button>
-        )}
+        <Button variant={danger ? 'danger' : 'primary'} onClick={handleConfirm} disabled={busy}>
+          {busy ? 'Working...' : confirmLabel}
+        </Button>
       </div>
     </dialog>
   );
