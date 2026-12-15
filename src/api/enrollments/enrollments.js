@@ -18,3 +18,8 @@ export function unassignEnrollment(id) {
 export function dropEnrollment(id) {
   return api(`/enrollments/${id}/drop`, { method: 'POST' });
 }
+
+// applied -> rejected
+export function rejectEnrollment(id) {
+  return api(`/enrollments/${id}/reject`, { method: 'POST' });
+}

@@ -10,13 +10,13 @@ import {
 } from "lucide-react";
 
 // Add new navigation items here. Add the corresponding Route in navigationRoutes.jsx.
-const NAV_ITEMS = [
+const NAV_ITEMS =   // Add new navigation items here. Add the corresponding Route in navigationRoutes.jsx.
+ [
   { label: "Dashboard", path: "/dashboard", icon: LayoutDashboard },
   { label: "Courses", path: "/courses", icon: BookOpen },
   { label: "Groups", path: "/groups", icon: UsersRound },
-  { label: "Applicants", path: "/applicants", icon: ClipboardList },
+  { label: "Applicants", path: "/admin/applicants", icon: ClipboardList },
 ];
-
 
 export default function Sidebar({ collapsed, onToggle }) {
   return (
