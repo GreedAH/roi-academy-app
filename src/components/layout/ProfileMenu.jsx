@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut } from "lucide-react";
 import { useUser } from "../../context/UserContext";
+import Button from "../ui/button";
 
 function getProfile(user) {
   const firstName = (user?.firstName ?? "").trim();
@@ -53,15 +54,16 @@ export default function ProfileMenu() {
 
   return (
     <div ref={containerRef} className="relative max-w-full">
-      <button
+      <Button
         ref={triggerRef}
-        type="button"
+        variant="ghost"
+        size="auto"
         onClick={() => setIsOpen((previous) => !previous)}
         aria-label={`Account menu for ${fullName}`}
         aria-expanded={isOpen}
         aria-haspopup="menu"
         aria-controls={isOpen ? menuId : undefined}
-        className="flex max-w-full items-center gap-3 rounded-xl px-2 py-1.5 text-left transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        className="max-w-full gap-3 px-2 py-1.5 text-left"
       >
         <span
           className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface font-semibold text-fg"
@@ -73,7 +75,7 @@ export default function ProfileMenu() {
           <span className="block truncate text-sm font-semibold text-fg">{fullName}</span>
           <span className="block truncate text-xs text-fg-muted">{email}</span>
         </span>
-      </button>
+      </Button>
 
       {isOpen && (
         <div
@@ -82,15 +84,16 @@ export default function ProfileMenu() {
           aria-label="Account options"
           className="absolute right-0 top-full z-30 mt-2 w-52 rounded-xl border border-line bg-surface p-2 shadow-lg"
         >
-          <button
-            type="button"
+          <Button
+            variant="ghost"
+            size="auto"
             role="menuitem"
             onClick={handleLogout}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm text-fg transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-brand"
+            className="w-full justify-start gap-3 px-3 py-3 text-left"
           >
             <LogOut size={18} aria-hidden="true" />
             Log out
-          </button>
+          </Button>
         </div>
       )}
     </div>

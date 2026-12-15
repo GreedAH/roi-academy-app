@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   UsersRound,
 } from "lucide-react";
+import Button from "../ui/button";
 
 // Add new navigation items here. Add the corresponding Route in navigationRoutes.jsx.
 const NAV_ITEMS = [
@@ -45,21 +46,22 @@ export default function Sidebar({ collapsed, onToggle }) {
       </div>
 
       <div className={`flex py-3 ${collapsed ? "justify-center" : "justify-end px-3"}`}>
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={onToggle}
           aria-controls="app-sidebar-navigation"
           aria-expanded={!collapsed}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-          className="flex size-10 items-center justify-center rounded-lg border border-line text-fg transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+          className="border border-line"
         >
           {collapsed ? (
             <ChevronsRight aria-hidden="true" size={20} />
           ) : (
             <ChevronsLeft aria-hidden="true" size={20} />
           )}
-        </button>
+        </Button>
       </div>
 
       <nav
