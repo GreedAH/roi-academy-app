@@ -2,41 +2,52 @@ import { useState } from 'react';
 import { Download } from 'lucide-react';
 import Button from '../ui/button';
 import Alert from '../ui/alert';
-import { downloadCertificate, isRefusedError } from '../../api/certificates/certificates';
+import { downloadCertificate } from '../../utils/certificate';
+import { formatDate } from '../../utils/groupDates';
 
-// group: { _id, status } from the API. courseTitle is used for the file name.
-// Whether the group is completed comes only from group.status; the backend refuses the rest.
-export default function CertificateDownload({ group, courseTitle }) {
+// One certificate button for one student row of the group page.
+// It is on only when the group (group.status) and the student are both completed.
+export default function CertificateDownload({ group, student, courseTitle }) {
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState('');
 
-  const completed = group?.status === 'completed';
+  const studentName = `${student.firstName} ${student.lastName}`;
+  const available = group.status === 'completed' && student.status === 'completed';
 
   async function handleDownload() {
     if (downloading) return;
     setDownloading(true);
     setError('');
     try {
-      await downloadCertificate({ groupId: group._id, courseTitle });
-    } catch (e) {
-      setError(
-        isRefusedError(e)
-          ? 'The certificate is not available yet. Your group must be completed first.'
-          : 'Could not download the certificate. Please try again.'
-      );
+      await downloadCertificate({
+        studentName,
+        courseTitle,
+        groupName: group.name,
+        startDate: formatDate(group.startDate),
+        endDate: formatDate(group.endDate),
+      });
+    } catch {
+      setError('Could not create the certificate. Please try again.');
     } finally {
       setDownloading(false);
     }
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col items-start gap-2">
       <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={handleDownload} disabled={!completed || downloading} aria-busy={downloading}>
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={handleDownload}
+          disabled={!available || downloading}
+          aria-busy={downloading}
+          aria-label={`Download certificate for ${studentName}`}
+        >
           <Download className="size-4" aria-hidden="true" />
-          {downloading ? 'Downloading...' : 'Download certificate (PDF)'}
+          {downloading ? 'Downloading...' : 'Certificate (PDF)'}
         </Button>
-        {!completed && <p className="text-sm text-fg-muted">Available when your group is completed</p>}
+        {!available && <span className="text-xs text-fg-muted">Available when your group is completed</span>}
       </div>
 
       {error && (

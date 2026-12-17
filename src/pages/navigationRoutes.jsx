@@ -10,7 +10,7 @@ import ApplicantsPage from "./applicants/ApplicantsPage";
 import DashboardPage from "./DashboardPage";
 import LayoutPlaceholderPage from "./LayoutPlaceholderPage";
 import AppLayout from "../components/layout/AppLayout";
-import CertificatePreviewPage from "./certificate/CertificatePreviewPage";
+
 
 // Only admins ever log in, so any logged-in user is an admin.
 function PrivateRoute({ children }) {
@@ -55,7 +55,6 @@ export default function NavigationRoutes() {
         <Route path="/groups/:id/edit" element={<GroupFormPage />} />
         <Route path="/groups/:id" element={<GroupDetailPage />} />
         <Route path="/admin/applicants" element={<ApplicantsPage />} />
-        <Route path="/admin/certificate-preview" element={<CertificatePreviewPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

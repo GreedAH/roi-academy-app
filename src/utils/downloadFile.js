@@ -9,14 +9,3 @@ export function saveBlob(blob, filename) {
   link.remove();
   URL.revokeObjectURL(url);
 }
-
-// "Networking Basics (CCNA)" -> "certificate-networking-basics-ccna.pdf"
-export function certificateFileName(courseTitle) {
-  const slug = String(courseTitle ?? '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return slug ? `certificate-${slug}.pdf` : 'certificate.pdf';
-}

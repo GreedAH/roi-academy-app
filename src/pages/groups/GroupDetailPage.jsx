@@ -6,6 +6,7 @@ import StatusBadge from '../../components/ui/StatusBadge';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import AssignStudents from '../../components/groups/AssignStudents';
 import AttendanceGrid from '../../components/groups/AttendanceGrid';
+import CertificateDownload from '../../components/certificates/CertificateDownload';
 import { getGroup, deleteGroup, startGroup, completeGroup, getCourseList } from '../../api/groups/groups';
 import { unassignEnrollment, dropEnrollment } from '../../api/enrollments/enrollments';
 import { formatDate, formatDays, toDateString, todayString } from '../../utils/groupDates';
@@ -59,6 +60,8 @@ export default function GroupDetailPage() {
   const { group, courses } = result;
   const roster = group.roster ?? [];
   const courseTitle = courses.find((c) => c._id === group.course)?.title ?? '-';
+  // Certificates only make sense once the group has started
+  const showCertificates = group.status === 'in_progress' || group.status === 'completed';
 
   // Reminder banner (only one at a time). Nothing happens automatically.
   const today = todayString();
@@ -190,6 +193,7 @@ export default function GroupDetailPage() {
                   <th scope="col" className="px-4 py-3 font-medium">Email</th>
                   <th scope="col" className="px-4 py-3 font-medium">Phone</th>
                   <th scope="col" className="px-4 py-3 font-medium">Status</th>
+                  {showCertificates && <th scope="col" className="px-4 py-3 font-medium">Certificate</th>}
                   <th scope="col" className="px-4 py-3 font-medium"><span className="sr-only">Actions</span></th>
                 </tr>
               </thead>
@@ -200,6 +204,15 @@ export default function GroupDetailPage() {
                     <td className="px-4 py-3 text-fg-muted">{row.email}</td>
                     <td className="px-4 py-3 text-fg-muted">{row.phoneNumber}</td>
                     <td className="px-4 py-3"><StatusBadge status={row.status} /></td>
+                    {showCertificates && (
+                      <td className="px-4 py-3">
+                        {row.status === 'in_progress' || row.status === 'completed' ? (
+                          <CertificateDownload group={group} student={row} courseTitle={courseTitle} />
+                        ) : (
+                          <span className="text-fg-muted">-</span>
+                        )}
+                      </td>
+                    )}
                     <td className="px-4 py-3 text-right">
                       {row.status === 'waiting' && (
                         <Button
