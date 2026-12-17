@@ -10,9 +10,9 @@ import {
   PAGE_SIZE,
   getApplicants,
   getApplicantCourses,
-  rejectApplicant,
+  rejectEnrollment,
   isConflictError,
-} from '../../api/applicants/applicants';
+} from '../../api/enrollments/enrollments';
 import { formatDate } from '../../utils/groupDates';
 
 const DEFAULT_STATUS = 'applied';
@@ -125,7 +125,7 @@ export default function ApplicantsPage() {
     const target = rejecting;
     setNotice(null);
     try {
-      await rejectApplicant(target.id);
+      await rejectEnrollment(target.id);
       setNotice({ type: 'success', text: `${target.name} was rejected.` });
       // The last row of a page is gone: go one page back
       if (visible.length === 1 && page > 1) setParam('page', String(page - 1));
