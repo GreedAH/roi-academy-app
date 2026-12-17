@@ -11,6 +11,7 @@ import DashboardPage from "./DashboardPage";
 import LayoutPlaceholderPage from "./LayoutPlaceholderPage";
 import AppLayout from "../components/layout/AppLayout";
 
+
 // Only admins ever log in, so any logged-in user is an admin.
 function PrivateRoute({ children }) {
   const { user } = useUser();
