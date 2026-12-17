@@ -1,5 +1,20 @@
 import { saveBlob } from './downloadFile';
 
+// The PDF cannot use Tailwind classes, so these values mirror the tokens in src/index.css.
+// If the palette changes there, change it here too.
+const COLOR = {
+  canvas: '#0A0E29',
+  surface: '#121740',
+  line: '#2B3266',
+  lineStrong: '#626CB8',
+  fg: '#F3F4FF',
+  fgMuted: '#A8AFD8',
+  fgSubtle: '#8A92C2',
+  brand: '#6464E4',
+  brandFg: '#9C9DF5',
+  accent: '#FBFC5B', // the one yellow touch on the page
+};
+
 // "Arta Krasniqi", "Networking Basics (CCNA)" -> "certificate-arta-krasniqi-networking-basics-ccna.pdf"
 export function certificateFileName(studentName, courseTitle) {
   const slug = `${studentName} ${courseTitle}`
@@ -12,7 +27,7 @@ export function certificateFileName(studentName, courseTitle) {
 }
 
 // Builds the certificate PDF with PDFKit. PDFKit is loaded when the first certificate is made.
-export async function createCertificatePdf({ studentName, courseTitle, groupName, startDate, endDate }) {
+export async function createCertificatePdf({ studentName, courseTitle, groupName, lecturer, startDate, endDate }) {
   const [{ PDFDocument, registerStdFonts }, { default: Helvetica }, { default: HelveticaBold }] = await Promise.all([
     import('pdfkit'),
     import('pdfkit/standard-fonts/Helvetica'),
@@ -34,25 +49,46 @@ export async function createCertificatePdf({ studentName, courseTitle, groupName
     doc.on('error', reject);
   });
 
-  const left = doc.page.margins.left;
-  const width = doc.page.width - doc.page.margins.left - doc.page.margins.right;
-  const center = { width, align: 'center' };
+  const pageWidth = doc.page.width;
+  const pageHeight = doc.page.height;
+  const side = 90; // text area: from "side" to "pageWidth - side"
+  const center = { width: pageWidth - side * 2, align: 'center' };
 
-  doc.lineWidth(2).rect(30, 30, doc.page.width - 60, doc.page.height - 60).stroke('#444444');
+  // Page and panel
+  doc.rect(0, 0, pageWidth, pageHeight).fill(COLOR.canvas);
+  doc.lineWidth(1.5).roundedRect(36, 36, pageWidth - 72, pageHeight - 72, 16).fillAndStroke(COLOR.surface, COLOR.lineStrong);
+  doc.rect(36 + 16, 36, pageWidth - 72 - 32, 6).fill(COLOR.brand);
 
-  doc.fillColor('#111111').font('Helvetica-Bold').fontSize(36).text('Certificate of Completion', left, 110, center);
-  doc.moveDown(0.8).font('Helvetica').fontSize(16).fillColor('#555555').text('This certifies that', center);
-  doc.moveDown(0.6).font('Helvetica-Bold').fontSize(30).fillColor('#111111').text(studentName, center);
-  doc.moveDown(0.6).font('Helvetica').fontSize(16).fillColor('#555555').text('has successfully completed the course', center);
-  doc.moveDown(0.6).font('Helvetica-Bold').fontSize(24).fillColor('#111111').text(courseTitle, center);
-  doc.moveDown(0.8).font('Helvetica').fontSize(14).fillColor('#555555').text(`${groupName}  |  ${startDate} - ${endDate}`, center);
-  doc.font('Helvetica-Bold').fontSize(16).fillColor('#111111').text('ROI Academy', left, doc.page.height - 110, center);
+  // Heading
+  doc.font('Helvetica-Bold').fontSize(12).fillColor(COLOR.brandFg).text('ROI ACADEMY', side, 78, { ...center, characterSpacing: 4 });
+  doc.moveDown(0.9).font('Helvetica-Bold').fontSize(38).fillColor(COLOR.fg).text('Certificate of Completion', center);
+  const ruleY = doc.y + 10;
+  doc.lineWidth(3).moveTo(pageWidth / 2 - 45, ruleY).lineTo(pageWidth / 2 + 45, ruleY).stroke(COLOR.accent);
+
+  // Body
+  doc.y = ruleY + 26;
+  doc.font('Helvetica').fontSize(15).fillColor(COLOR.fgMuted).text('This certifies that', side, doc.y, center);
+  doc.moveDown(0.5).font('Helvetica-Bold').fontSize(32).fillColor(COLOR.fg).text(studentName, center);
+  doc.moveDown(0.5).font('Helvetica').fontSize(15).fillColor(COLOR.fgMuted).text('has successfully completed the course', center);
+  doc.moveDown(0.5).font('Helvetica-Bold').fontSize(24).fillColor(COLOR.brandFg).text(courseTitle, center);
+  doc.moveDown(0.7).font('Helvetica').fontSize(13).fillColor(COLOR.fgMuted).text(`${groupName}  |  ${startDate} - ${endDate}`, center);
+
+  // Signatures: lecturer on the left, the academy on the right
+  const footerY = pageHeight - 128;
+  const blockWidth = 210;
+  const block = (x, name, label) => {
+    doc.lineWidth(1).moveTo(x, footerY).lineTo(x + blockWidth, footerY).stroke(COLOR.lineStrong);
+    doc.font('Helvetica-Bold').fontSize(14).fillColor(COLOR.fg).text(name, x, footerY + 8, { width: blockWidth, align: 'center' });
+    doc.font('Helvetica').fontSize(11).fillColor(COLOR.fgSubtle).text(label, x, footerY + 28, { width: blockWidth, align: 'center' });
+  };
+  if (lecturer) block(side, lecturer, 'Lecturer / Trainer');
+  block(pageWidth - side - blockWidth, 'ROI Academy', 'Issued by');
 
   doc.end();
   return finished;
 }
 
-// details: { studentName, courseTitle, groupName, startDate, endDate }
+// details: { studentName, courseTitle, groupName, lecturer, startDate, endDate }
 export async function downloadCertificate(details) {
   const blob = await createCertificatePdf(details);
   saveBlob(blob, certificateFileName(details.studentName, details.courseTitle));

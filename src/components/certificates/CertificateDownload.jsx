@@ -23,6 +23,7 @@ export default function CertificateDownload({ group, student, courseTitle }) {
         studentName,
         courseTitle,
         groupName: group.name,
+        lecturer: group.lecturer,
         startDate: formatDate(group.startDate),
         endDate: formatDate(group.endDate),
       });
