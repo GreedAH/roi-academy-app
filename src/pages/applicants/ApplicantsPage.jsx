@@ -7,6 +7,7 @@ import Alert from '../../components/ui/alert';
 import StatusBadge from '../../components/ui/StatusBadge';
 import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import {
+  PAGE_SIZE,
   getApplicants,
   getApplicantCourses,
   rejectApplicant,
@@ -29,20 +30,31 @@ const STATUS_OPTIONS = [
 export default function ApplicantsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  // All filters live in the URL: ?course=<id>&status=<status>&search=<text>
+  // All filters live in the URL: ?course=<id>&status=<status>&search=<text>&page=<number>
   // No "status" in the URL means the default, Applied.
   const course = searchParams.get('course') ?? '';
   const rawStatus = searchParams.get('status') ?? DEFAULT_STATUS;
   const status = STATUS_OPTIONS.some((option) => option.value === rawStatus) ? rawStatus : DEFAULT_STATUS;
   const search = searchParams.get('search') ?? '';
+  const pageNumber = Number(searchParams.get('page'));
+  const page = Number.isInteger(pageNumber) && pageNumber >= 1 ? pageNumber : 1;
 
   const [reloadKey, setReloadKey] = useState(0);
   // One result object. "key" says which filters it belongs to, so loading is derived, not stored.
-  const [result, setResult] = useState({ key: null, applicants: [], courses: [], error: '' });
+  const [result, setResult] = useState({ key: null, applicants: [], total: 0, courses: [], error: '' });
+  // What is typed in the search box. It goes to the URL after a short pause.
+  const [searchText, setSearchText] = useState(search);
+  const [lastSearch, setLastSearch] = useState(search);
+  if (search !== lastSearch) {
+    // The URL changed (back button, "Show all applicants"): show it in the box
+    setLastSearch(search);
+    setSearchText(search);
+  }
   const [rejecting, setRejecting] = useState(null); // the row in the dialog
   const [notice, setNotice] = useState(null); // { type: 'success' | 'error', text }
 
-  const key = `${course}|${status}|${reloadKey}`;
+  const term = search.trim();
+  const key = `${course}|${status}|${term}|${page}|${reloadKey}`;
   const loading = result.key !== key;
   const reload = () => setReloadKey((k) => k + 1);
 
@@ -51,13 +63,13 @@ export default function ApplicantsPage() {
 
     async function load() {
       try {
-        const [applicants, courses] = await Promise.all([
-          getApplicants({ course, status: status === 'all' ? '' : status }),
+        const [{ applicants, total }, courses] = await Promise.all([
+          getApplicants({ course, status: status === 'all' ? '' : status, q: term, page }),
           getApplicantCourses(),
         ]);
-        if (!cancelled) setResult({ key, applicants, courses: courses ?? [], error: '' });
+        if (!cancelled) setResult({ key, applicants, total, courses: courses ?? [], error: '' });
       } catch (err) {
-        if (!cancelled) setResult({ key, applicants: [], courses: [], error: err.message });
+        if (!cancelled) setResult({ key, applicants: [], total: 0, courses: [], error: err.message });
       }
     }
 
@@ -65,16 +77,36 @@ export default function ApplicantsPage() {
     return () => {
       cancelled = true;
     };
-  }, [course, status, key]);
+  }, [course, status, term, page, key]);
 
-  // Course and status are new history entries (the back button restores them).
-  // Typing in the search box replaces the entry, so back does not step through every letter.
-  const setParam = (name, value, { replace = false, fallback = '' } = {}) => {
+  // Typing in the search box: wait for a short pause, then put the text in the URL.
+  // The URL entry is replaced, so the back button does not step through every letter.
+  useEffect(() => {
+    if (searchText === search) return undefined;
+    const timer = setTimeout(() => {
+      setSearchParams(
+        (current) => {
+          const next = new URLSearchParams(current);
+          if (searchText) next.set('search', searchText);
+          else next.delete('search');
+          next.delete('page');
+          return next;
+        },
+        { replace: true }
+      );
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [searchText, search, setSearchParams]);
+
+  // Course, status and page are new history entries (the back button restores them).
+  // Any filter change goes back to page 1.
+  const setParam = (name, value, { fallback = '' } = {}) => {
     setNotice(null);
     const next = new URLSearchParams(searchParams);
     if (value && value !== fallback) next.set(name, value);
     else next.delete(name);
-    setSearchParams(next, { replace });
+    if (name !== 'page') next.delete('page');
+    setSearchParams(next);
   };
 
   const clearFilters = () => setSearchParams({ status: 'all' });
@@ -83,15 +115,10 @@ export default function ApplicantsPage() {
     { value: '', label: 'All courses' },
     ...result.courses.map((c) => ({ value: c._id, label: c.title })),
   ];
-  const courseTitle = (applicant) =>
-    applicant.courseTitle || result.courses.find((c) => c._id === applicant.courseId)?.title || '-';
+  const courseTitle = (applicant) => applicant.courseTitle || '-';
 
-  // The search box filters the loaded rows by name or email
-  const term = search.trim().toLowerCase();
-  const visible = result.applicants.filter(
-    (a) => !term || a.name.toLowerCase().includes(term) || a.email.toLowerCase().includes(term)
-  );
-
+  const visible = result.applicants;
+  const totalPages = Math.max(1, Math.ceil(result.total / PAGE_SIZE));
   const filtersActive = Boolean(course || term || status !== 'all');
 
   const confirmReject = async () => {
@@ -100,6 +127,8 @@ export default function ApplicantsPage() {
     try {
       await rejectApplicant(target.id);
       setNotice({ type: 'success', text: `${target.name} was rejected.` });
+      // The last row of a page is gone: go one page back
+      if (visible.length === 1 && page > 1) setParam('page', String(page - 1));
     } catch (err) {
       // Not "applied" any more: say so, refresh the list and close the dialog
       if (!isConflictError(err)) throw err; // the dialog shows other errors and stays open
@@ -133,8 +162,8 @@ export default function ApplicantsPage() {
         <Input
           label="Search"
           type="search"
-          value={search}
-          onChange={(e) => setParam('search', e.target.value, { replace: true })}
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
           placeholder="Name or email"
         />
       </div>
@@ -162,7 +191,12 @@ export default function ApplicantsPage() {
       {!loading && !result.error && visible.length === 0 && (
         <div className="rounded-2xl border border-line bg-surface p-8 text-center">
           <p className="text-fg">{filtersActive ? 'No results for these filters' : 'No applicants yet'}</p>
-          {filtersActive && (
+          {page > 1 && (
+            <div className="mt-4">
+              <Button variant="secondary" onClick={() => setParam('page', '')}>Go to the first page</Button>
+            </div>
+          )}
+          {page === 1 && filtersActive && (
             <div className="mt-4">
               <Button variant="secondary" onClick={clearFilters}>Show all applicants</Button>
             </div>
@@ -173,7 +207,7 @@ export default function ApplicantsPage() {
       {!loading && !result.error && visible.length > 0 && (
         <>
           <p className="mb-2 text-sm text-fg-muted" aria-live="polite">
-            {visible.length} {visible.length === 1 ? 'applicant' : 'applicants'}
+            {result.total} {result.total === 1 ? 'applicant' : 'applicants'}
           </p>
           <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
             <table className="w-full text-left text-sm">
@@ -222,6 +256,29 @@ export default function ApplicantsPage() {
               </tbody>
             </table>
           </div>
+          {totalPages > 1 && (
+            <nav aria-label="Pages" className="mt-4 flex items-center justify-between gap-3">
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => setParam('page', String(page - 1))}
+              >
+                Previous
+              </Button>
+              <span className="text-sm text-fg-muted">
+                Page {page} of {totalPages}
+              </span>
+              <Button
+                variant="secondary"
+                size="sm"
+                disabled={page >= totalPages}
+                onClick={() => setParam('page', String(page + 1))}
+              >
+                Next
+              </Button>
+            </nav>
+          )}
         </>
       )}
 

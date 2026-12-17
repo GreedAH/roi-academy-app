@@ -1,10 +1,14 @@
 import { api } from '../api';
 
-// Admin list of applications, for example { course, status: 'applied' }
-export function getEnrollments({ course, status } = {}) {
+// Admin list of applications. The backend answers { items, page, limit, total }.
+// Search text goes in "q" (the server looks at name and email).
+export function getEnrollments({ course, status, q, page, limit } = {}) {
   const query = new URLSearchParams();
   if (course) query.set('course', course);
   if (status) query.set('status', status);
+  if (q) query.set('q', q);
+  if (page) query.set('page', String(page));
+  if (limit) query.set('limit', String(limit));
   const text = query.toString();
   return api(`/enrollments${text ? `?${text}` : ''}`);
 }
