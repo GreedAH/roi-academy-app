@@ -84,7 +84,7 @@ export default function GroupsPage() {
       )}
 
       {!loading && !result.error && result.groups.length > 0 && (
-        <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+        <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-line text-fg-muted">
               <tr>
