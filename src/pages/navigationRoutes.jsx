@@ -8,9 +8,8 @@ import GroupFormPage from "./groups/GroupFormPage";
 import GroupDetailPage from "./groups/GroupDetailPage";
 import ApplicantsPage from "./applicants/ApplicantsPage";
 import DashboardPage from "./DashboardPage";
-import LayoutPlaceholderPage from "./LayoutPlaceholderPage";
+import CoursesPage from "./CoursesPage";
 import AppLayout from "../components/layout/AppLayout";
-
 
 // Only admins ever log in, so any logged-in user is an admin.
 function PrivateRoute({ children }) {
@@ -49,7 +48,7 @@ export default function NavigationRoutes() {
       {/* Private: every page here shares the sidebar + profile layout */}
       <Route element={<PrivateRoute><AppLayout /></PrivateRoute>}>
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/courses" element={<LayoutPlaceholderPage title="Courses" />} />
+        <Route path="/courses" element={<CoursesPage />} />
         <Route path="/groups" element={<GroupsPage />} />
         <Route path="/groups/new" element={<GroupFormPage />} />
         <Route path="/groups/:id/edit" element={<GroupFormPage />} />

@@ -1,0 +1,14 @@
+import { api } from '../api';
+
+// Admin: all courses (draft, published, archived), newest first
+export function getAllCourses() {
+  return api('/courses/all');
+}
+
+export function createCourse(data) {
+  return api('/courses', { method: 'POST', body: data });
+}
+
+export function updateCourse(id, data) {
+  return api(`/courses/${id}`, { method: 'PATCH', body: data });
+}
