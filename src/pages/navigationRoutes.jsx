@@ -2,6 +2,8 @@ import { useEffect } from "react";
 import { Navigate, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import { useUser } from "../context/UserContext";
 import LandingPage from "./LandingPage";
+import CourseDetailsPage from "./CourseDetailsPage";
+import ApplyPage from "./ApplyPage";
 import LoginPage from "./LoginPage";
 import GroupsPage from "./groups/GroupsPage";
 import GroupFormPage from "./groups/GroupFormPage";
@@ -42,6 +44,9 @@ export default function NavigationRoutes() {
     <Routes>
       {/* Public */}
       <Route path="/" element={<LandingPage />} />
+      <Route path="/apply" element={<ApplyPage />} />
+      <Route path="/courses/:id" element={<CourseDetailsPage />} />
+      <Route path="/courses/:id/apply" element={<ApplyPage />} />
       {/* Not linked anywhere, reachable only by typing /login */}
       <Route path="/login" element={<PublicOnlyRoute><LoginPage /></PublicOnlyRoute>} />
 

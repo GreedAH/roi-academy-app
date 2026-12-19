@@ -17,3 +17,8 @@ export function createCourse(data) {
 export function updateCourse(id, data) {
   return api(`/courses/${id}`, { method: 'PATCH', body: data });
 }
+
+// Public: one published course
+export function getCourse(id) {
+  return api(`/courses/${id}`);
+}

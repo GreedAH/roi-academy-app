@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Image } from 'lucide-react';
 import { getCourses } from '../../api/courses/courses';
 
@@ -107,7 +108,9 @@ export default function CoursesCarousel() {
                   <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-xs text-fg">
                     {course.durationMonths} months
                   </span>
-                  <a href="#courses" className="text-sm font-medium text-fg underline">Learn more</a>
+                  <Link to={`/courses/${course.id}`} className="text-sm font-medium text-fg underline">
+                    Learn more<span className="sr-only"> about {course.title}</span>
+                  </Link>
                 </div>
               </li>
             ))}

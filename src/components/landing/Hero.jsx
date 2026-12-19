@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Image } from 'lucide-react';
 
 export default function Hero() {
@@ -15,9 +16,9 @@ export default function Hero() {
             <a href="#courses" className="rounded-lg bg-brand px-6 py-3 font-medium text-on-brand">
               Browse Courses
             </a>
-            <a href="#courses" className="rounded-lg border border-line px-6 py-3 font-medium text-fg">
+            <Link to="/apply" className="rounded-lg border border-line px-6 py-3 font-medium text-fg">
               Apply Now
-            </a>
+            </Link>
           </div>
         </div>
 

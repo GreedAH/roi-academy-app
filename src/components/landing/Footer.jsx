@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { GraduationCap, AtSign, Mail, Phone } from 'lucide-react';
 
 const links = [
@@ -21,7 +22,7 @@ export default function Footer() {
           <h2 className="font-semibold text-fg">Links</h2>
           <ul className="mt-3 space-y-2 text-sm">
             {links.map((l) => (
-              <li key={l.href}><a href={l.href} className="text-fg/70 hover:text-fg">{l.label}</a></li>
+              <li key={l.href}><Link to={`/${l.href}`} className="text-fg/70 hover:text-fg">{l.label}</Link></li>
             ))}
           </ul>
         </div>
