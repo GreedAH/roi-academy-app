@@ -2,6 +2,7 @@ const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 export const TOKEN_KEY = "token";
 
+
 // Reusable request helper for every backend call.
 // api("/api/auth/login", { method: "POST", body: { email, password } })
 // Sends JSON, attaches the stored JWT, and throws an Error (with .status) on a non-2xx response.
@@ -24,5 +25,6 @@ export async function api(path, { method = "GET", body, headers } = {}) {
       status: res.status,
     });
   }
+
   return data;
 }

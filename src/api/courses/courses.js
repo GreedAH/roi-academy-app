@@ -1,5 +1,10 @@
 import { api } from '../api';
 
+// Public: published courses only
+export function getCourses() {
+  return api('/courses');
+}
+
 // Admin: all courses (draft, published, archived), newest first
 export function getAllCourses() {
   return api('/courses/all');
