@@ -88,7 +88,7 @@ export default function CoursesCarousel() {
             onKeyDown={onKeyDown}
             tabIndex={0}
             aria-label="Courses carousel"
-            className="mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="relative mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
             {courses.map((course) => (
               <li

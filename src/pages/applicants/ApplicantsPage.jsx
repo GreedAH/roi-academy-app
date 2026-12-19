@@ -209,7 +209,7 @@ export default function ApplicantsPage() {
           <p className="mb-2 text-sm text-fg-muted" aria-live="polite">
             {result.total} {result.total === 1 ? 'applicant' : 'applicants'}
           </p>
-          <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+          <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-fg-muted">
                 <tr>

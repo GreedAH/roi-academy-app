@@ -78,7 +78,7 @@ export default function AssignStudents({ group, seatsUsed, refreshKey = 0, onAss
             {selected.length} selected, {seatsLeft} seats left
           </p>
 
-          <div className="mt-2 overflow-x-auto">
+          <div className="relative mt-2 overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-fg-muted">
                 <tr>
