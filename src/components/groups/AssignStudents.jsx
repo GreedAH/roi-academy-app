@@ -23,8 +23,9 @@ export default function AssignStudents({ group, seatsUsed, refreshKey = 0, onAss
 
     async function load() {
       try {
-        const data = await getEnrollments({ course: group.course, status: 'applied' });
-        if (!cancelled) setResult({ key, applicants: data ?? [], error: '' });
+        // ponytail: one page of 100 (the API maximum), add paging if a course ever has more applicants
+        const data = await getEnrollments({ course: group.course, status: 'applied', limit: 100 });
+        if (!cancelled) setResult({ key, applicants: data?.items ?? [], error: '' });
       } catch (err) {
         if (!cancelled) setResult({ key, applicants: [], error: err.message });
       }
@@ -60,9 +61,6 @@ export default function AssignStudents({ group, seatsUsed, refreshKey = 0, onAss
     }
   };
 
-  // The applicants endpoint may send the student inside "user" or directly on the enrollment
-  const studentOf = (enrollment) => enrollment.user ?? enrollment;
-
   return (
     <section aria-labelledby="assign-heading" className="rounded-2xl border border-line bg-surface p-4">
       <h2 id="assign-heading" className="text-lg font-semibold text-fg">Add students</h2>
@@ -93,22 +91,21 @@ export default function AssignStudents({ group, seatsUsed, refreshKey = 0, onAss
               </thead>
               <tbody>
                 {result.applicants.map((enrollment) => {
-                  const student = studentOf(enrollment);
-                  const checked = selected.includes(enrollment._id);
-                  const name = `${student.firstName} ${student.lastName}`;
+                  const { id, user } = enrollment;
+                  const checked = selected.includes(id);
                   return (
-                    <tr key={enrollment._id} className="border-b border-line last:border-b-0">
+                    <tr key={id} className="border-b border-line last:border-b-0">
                       <td className="px-3 py-2">
                         <Checkbox
                           checked={checked}
                           disabled={!checked && full}
-                          onChange={() => toggle(enrollment._id)}
-                          aria-label={`Select ${name}`}
+                          onChange={() => toggle(id)}
+                          aria-label={`Select ${user.name}`}
                         />
                       </td>
-                      <td className="px-3 py-2 text-fg">{name}</td>
-                      <td className="px-3 py-2 text-fg-muted">{student.email}</td>
-                      <td className="px-3 py-2 text-fg-muted">{student.phoneNumber}</td>
+                      <td className="px-3 py-2 text-fg">{user.name}</td>
+                      <td className="px-3 py-2 text-fg-muted">{user.email}</td>
+                      <td className="px-3 py-2 text-fg-muted">{user.phone}</td>
                       <td className="whitespace-nowrap px-3 py-2 text-fg-muted">
                         {enrollment.createdAt ? formatDate(enrollment.createdAt) : '-'}
                       </td>
