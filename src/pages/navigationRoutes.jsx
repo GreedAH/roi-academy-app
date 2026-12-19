@@ -12,6 +12,7 @@ import ApplicantsPage from "./applicants/ApplicantsPage";
 import DashboardPage from "./DashboardPage";
 import CoursesPage from "./CoursesPage";
 import AppLayout from "../components/layout/AppLayout";
+import NotFoundPage from "./NotFoundPage";
 
 // Only admins ever log in, so any logged-in user is an admin.
 function PrivateRoute({ children }) {
@@ -61,7 +62,7 @@ export default function NavigationRoutes() {
         <Route path="/admin/applicants" element={<ApplicantsPage />} />
       </Route>
 
-      <Route path="*" element={<Navigate to="/" replace />} />
+     <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
 }

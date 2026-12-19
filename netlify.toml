@@ -1,0 +1,10 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Netlify only serves files, so a refresh on /groups would be a Netlify 404.
+# Status 200 serves the app and keeps the URL, so React Router can show the right page.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
