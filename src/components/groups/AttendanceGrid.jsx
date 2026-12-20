@@ -123,7 +123,7 @@ export default function AttendanceGrid({ groupId, locked, roster }) {
       {locked && <p className="text-sm text-fg-muted">Group completed, attendance is locked.</p>}
       <Alert>{actionError}</Alert>
 
-      <div ref={scrollRef} className="max-h-[70vh] overflow-auto rounded-2xl border border-line bg-surface">
+      <div ref={scrollRef} className="relative max-h-[70vh] overflow-auto rounded-2xl border border-line bg-surface">
         <table className="border-separate border-spacing-0 text-sm">
           <thead>
             <tr>

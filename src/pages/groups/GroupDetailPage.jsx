@@ -185,7 +185,7 @@ export default function GroupDetailPage() {
         {roster.length === 0 ? (
           <p className="text-fg-muted">No students in this group yet.</p>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+          <div className="relative overflow-x-auto rounded-2xl border border-line bg-surface">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-line text-fg-muted">
                 <tr>
